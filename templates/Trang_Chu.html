@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Tải ảnh chẩn đoán</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .spinner {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #137fec;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark">
+    <div class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden text-[#111418] dark:text-white">
+        <!-- Top App Bar -->
+        <div class="flex items-center bg-background-light dark:bg-background-dark p-4 pb-2 justify-between sticky top-0 z-10">
+            <div class="flex size-10 shrink-0 items-center justify-center">
+                <span class="material-symbols-outlined text-2xl text-[#111418] dark:text-white">arrow_back_ios_new</span>
+            </div>
+            <h1 class="text-[#111418] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center">Tải ảnh chẩn đoán</h1>
+            <div class="w-10"></div> <!-- Spacer to balance the back button -->
+        </div>
+        <div class="flex flex-col flex-grow p-4 space-y-6">
+            <!-- Empty State / Upload Area -->
+            <div id="upload-area" class="flex flex-col items-center gap-6 rounded-xl border-2 border-dashed border-[#dbe0e6] dark:border-gray-600 px-6 py-14 bg-white dark:bg-black/20">
+                <div class="flex max-w-[480px] flex-col items-center gap-4 text-center">
+                    <span class="material-symbols-outlined text-5xl text-primary">cloud_upload</span>
+                    <p class="text-lg font-bold leading-tight tracking-[-0.015em]">Kéo và thả tệp vào đây hoặc</p>
+                    <input type="file" id="file-input" accept="image/*,.dcm" class="hidden" />
+                    <button id="select-file-btn" class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] w-full relative">
+                        <span class="truncate">Chọn tệp từ thiết bị</span>
+                        <div id="upload-loading" class="absolute inset-0 flex items-center justify-center hidden">
+                            <div class="spinner"></div>
+                        </div>
+                    </button>
+                    <p class="text-sm font-normal leading-normal text-[#617589] dark:text-gray-400">Hỗ trợ định dạng: JPG, PNG, DICOM. Kích thước tối đa 50MB.</p>
+                </div>
+            </div>
+            <!-- Image Preview Section (Hidden initially) -->
+            <div id="preview-section" class="flex flex-col gap-4 p-4 rounded-xl bg-white dark:bg-black/20 border border-[#dbe0e6] dark:border-gray-700 hidden">
+                <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20">
+                        <span class="material-symbols-outlined text-primary">description</span>
+                    </div>
+                    <div class="flex-1">
+                        <p id="file-name" class="text-sm font-medium leading-normal"></p>
+                        <p id="file-size" class="text-xs text-[#617589] dark:text-gray-400"></p>
+                    </div>
+                    <button id="remove-file-btn" class="flex size-8 shrink-0 items-center justify-center">
+                        <span class="material-symbols-outlined text-xl text-[#617589] dark:text-gray-400">close</span>
+                    </button>
+                </div>
+                <!-- Image Preview -->
+                <div class="relative w-full max-w-md mx-auto aspect-[4/3] rounded-lg bg-slate-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">
+                    <img id="preview-img" class="object-cover w-full h-full rounded-lg hidden" alt="Preview image" />
+                    <span id="preview-placeholder" class="text-slate-500 text-sm absolute">Xem trước ảnh</span>
+                </div>
+            </div>
+            <!-- Upload Complete Section (Hidden initially) -->
+            <div id="complete-section" class="flex items-center gap-3 p-4 rounded-xl bg-primary/10 dark:bg-primary/20 border border-primary/30 hidden">
+                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20">
+                    <span class="material-symbols-outlined text-primary">check_circle</span>
+                </div>
+                <div class="flex-1">
+                    <p id="complete-file-name" class="text-sm font-medium leading-normal text-[#111418] dark:text-white"></p>
+                    <p class="text-xs text-primary dark:text-primary/90">Tải lên thành công</p>
+                </div>
+                <button id="complete-remove-btn" class="flex size-8 shrink-0 items-center justify-center">
+                    <span class="material-symbols-outlined text-xl text-[#617589] dark:text-gray-400">close</span>
+                </button>
+            </div>
+        </div>
+        <!-- Sticky Footer -->
+        <div class="sticky bottom-0 mt-auto w-full bg-background-light dark:bg-background-dark pt-2 pb-4">
+            <!-- Meta Text -->
+            <p class="text-[#617589] dark:text-gray-400 text-sm font-normal leading-normal pb-3 pt-1 px-4 text-center">Dữ liệu của bạn được mã hóa và bảo mật.</p>
+            <!-- Single Button -->
+            <div class="flex px-4">
+                <button id="start-diagnose-btn" class="flex min-w-[84px] w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 flex-1 bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] disabled:opacity-50 disabled:cursor-not-allowed relative" disabled>
+                    <span class="truncate">Bắt đầu chẩn đoán</span>
+                    <div id="diagnose-loading" class="absolute inset-0 flex items-center justify-center hidden">
+                        <div class="spinner"></div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let selectedFile = null;
+
+        // Elements
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+        const selectFileBtn = document.getElementById('select-file-btn');
+        const previewSection = document.getElementById('preview-section');
+        const completeSection = document.getElementById('complete-section');
+        const startDiagnoseBtn = document.getElementById('start-diagnose-btn');
+        const diagnoseLoading = document.getElementById('diagnose-loading');
+        const uploadLoading = document.getElementById('upload-loading');
+        const previewImg = document.getElementById('preview-img');
+        const previewPlaceholder = document.getElementById('preview-placeholder');
+        const fileNameEl = document.getElementById('file-name');
+        const fileSizeEl = document.getElementById('file-size');
+        const completeFileNameEl = document.getElementById('complete-file-name');
+        const removeFileBtn = document.getElementById('remove-file-btn');
+        const completeRemoveBtn = document.getElementById('complete-remove-btn');
+
+        // Bind select file button to input
+        selectFileBtn.addEventListener('click', () => fileInput.click());
+
+        // Drag & Drop
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight(e) {
+            uploadArea.classList.add('bg-primary/10', 'border-primary');
+        }
+
+        function unhighlight(e) {
+            uploadArea.classList.remove('bg-primary/10', 'border-primary');
+        }
+
+        uploadArea.addEventListener('drop', handleDrop, false);
+        fileInput.addEventListener('change', handleFileSelect);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        }
+
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            handleFiles(files);
+        }
+
+        function handleFiles(files) {
+            if (files.length > 0) {
+                selectedFile = files[0];
+                const fileName = selectedFile.name;
+                const fileSize = (selectedFile.size / 1024 / 1024).toFixed(2) + ' MB';
+                
+                // Update file info
+                fileNameEl.textContent = fileName;
+                fileSizeEl.textContent = fileSize;
+                completeFileNameEl.textContent = fileName;
+                
+                // Show preview
+                previewImg.src = URL.createObjectURL(selectedFile);
+                previewImg.classList.remove('hidden');
+                previewPlaceholder.classList.add('hidden');
+                
+                // Hide upload area, show preview and complete
+                uploadArea.style.display = 'none';
+                previewSection.style.display = 'block';
+                completeSection.style.display = 'flex';
+                
+                // Enable diagnose button
+                startDiagnoseBtn.disabled = false;
+            }
+        }
+
+        // Remove file button
+        removeFileBtn.addEventListener('click', resetUpload);
+        completeRemoveBtn.addEventListener('click', resetUpload);
+
+        function resetUpload() {
+            selectedFile = null;
+            previewImg.src = '';
+            previewImg.classList.add('hidden');
+            previewPlaceholder.classList.remove('hidden');
+            uploadArea.style.display = 'flex';
+            previewSection.style.display = 'none';
+            completeSection.style.display = 'none';
+            startDiagnoseBtn.disabled = true;
+            fileInput.value = '';
+        }
+
+        // Start Diagnose Button with Loading
+        startDiagnoseBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            // Show loading
+            startDiagnoseBtn.disabled = true;
+            diagnoseLoading.classList.remove('hidden');
+            startDiagnoseBtn.innerHTML = '<div class="spinner"></div>';
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.error) {
+                    alert('Lỗi: ' + result.error);
+                } else {
+                    // Redirect to result page
+                    window.location.href = '/result';
+                }
+            } catch (error) {
+                alert('Lỗi kết nối: ' + error.message);
+            } finally {
+                // Hide loading
+                startDiagnoseBtn.disabled = false;
+                diagnoseLoading.classList.add('hidden');
+                startDiagnoseBtn.innerHTML = '<span class="truncate">Bắt đầu chẩn đoán</span>';
+            }
+        });
+    </script>
+</body>
+</html>

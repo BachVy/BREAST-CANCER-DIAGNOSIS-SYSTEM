@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html class="light" lang="vi">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Kết quả chẩn đoán và AI</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings:
+            'FILL' 0,
+            'wght' 400,
+            'GRAD' 0,
+            'opsz' 24
+        }
+        .spinner {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #137fec;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#137fec",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark">
+    <div class="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
+        <!-- Top App Bar -->
+        <div class="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-200/80 bg-background-light/80 p-4 pb-3 backdrop-blur-sm dark:border-zinc-800/80 dark:bg-background-dark/80">
+            <div class="flex size-10 shrink-0 items-center justify-start text-zinc-800 dark:text-zinc-200">
+                <span class="material-symbols-outlined text-2xl">arrow_back</span>
+            </div>
+            <h1 class="flex-1 text-center text-lg font-bold leading-tight tracking-[-0.015em] text-zinc-900 dark:text-zinc-100">Kết quả chẩn đoán</h1>
+            <div class="flex size-10 shrink-0 items-center justify-end">
+                <button class="flex h-10 w-10 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-transparent text-zinc-800 dark:text-zinc-200">
+                    <span class="material-symbols-outlined text-2xl">share</span>
+                </button>
+            </div>
+        </div>
+        <div class="flex-1 p-4 pb-24">
+            <!-- Result Card -->
+            <div id="result-card" class="flex flex-col items-stretch justify-start rounded-xl bg-white p-5 shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:bg-zinc-900/50">
+                <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Kết quả AI</p>
+                <div class="mt-2 flex items-center gap-3">
+                    <div id="result-icon" class="flex size-10 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/50">
+                        <span class="material-symbols-outlined text-2xl text-green-600 dark:text-green-400">task_alt</span>
+                    </div>
+                    <p id="result-class" class="text-3xl font-bold leading-tight tracking-[-0.015em] text-green-600 dark:text-green-400">Lành tính</p>
+                </div>
+                <div class="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-700/60">
+                    <p class="text-base font-medium leading-normal text-zinc-800 dark:text-zinc-200">Độ tin cậy: <span id="result-confidence" class="font-bold text-primary">95.7%</span></p>
+                    <p id="diag-id" class="mt-1 text-sm font-normal leading-normal text-zinc-500 dark:text-zinc-400">ID Chẩn đoán: DIAG-20231208-143022-45678</p>
+                    <p id="diag-date" class="text-sm font-normal leading-normal text-zinc-500 dark:text-zinc-400">Ngày: 08/12/2025</p>
+                </div>
+            </div>
+            <!-- Important Notice Section -->
+            <div class="mt-6">
+                <div class="flex items-center gap-2 px-1">
+                    <span class="material-symbols-outlined text-lg text-amber-500">info</span>
+                    <h3 class="text-base font-bold leading-tight tracking-[-0.015em] text-zinc-900 dark:text-zinc-100">Thông báo quan trọng</h3>
+                </div>
+                <p class="mt-2 text-sm font-normal leading-relaxed text-zinc-600 dark:text-zinc-300">
+                    Kết quả này được tạo bởi AI và chỉ mang tính tham khảo. Vui lòng tham khảo ý kiến bác sĩ chuyên khoa để có kết luận y tế chính xác nhất.
+                </p>
+            </div>
+            <!-- AI Chat Interface -->
+            <div class="mt-8">
+                <h3 class="px-1 text-base font-bold leading-tight tracking-[-0.015em] text-zinc-900 dark:text-zinc-100">Hỏi trợ lý AI</h3>
+                <div id="chat-container" class="mt-3 flex flex-col gap-3 max-h-[50vh] overflow-y-auto">
+                    <!-- AI Welcome Bubble -->
+                    <div class="flex max-w-[85%] items-start gap-2 self-start">
+                        <div class="flex size-8 shrink-0 items-center justify-center rounded-full bg-zinc-200 dark:bg-zinc-700">
+                            <span class="material-symbols-outlined text-lg text-zinc-600 dark:text-zinc-300">smart_toy</span>
+                        </div>
+                        <div class="rounded-lg rounded-bl-none bg-zinc-200 p-3 text-sm text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">
+                            <p>Chào bạn, tôi là trợ lý AI. Bạn có câu hỏi nào về kết quả này không?</p>
+                        </div>
+                    </div>
+                    <!-- Suggested Questions -->
+                    <div class="flex flex-wrap gap-2 pt-2">
+                        <button class="suggested-btn cursor-pointer rounded-full bg-primary/10 px-3.5 py-1.5 text-sm font-medium text-primary hover:bg-primary/20 dark:bg-primary/20 dark:hover:bg-primary/30">Lành tính nghĩa là gì?</button>
+                        <button class="suggested-btn cursor-pointer rounded-full bg-primary/10 px-3.5 py-1.5 text-sm font-medium text-primary hover:bg-primary/20 dark:bg-primary/20 dark:hover:bg-primary/30">Độ tin cậy nghĩa là gì?</button>
+                        <button class="suggested-btn cursor-pointer rounded-full bg-primary/10 px-3.5 py-1.5 text-sm font-medium text-primary hover:bg-primary/20 dark:bg-primary/20 dark:hover:bg-primary/30">Các bước tiếp theo?</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Chat Input Field (Fixed at bottom) -->
+        <div class="fixed bottom-0 left-0 right-0 z-10 border-t border-zinc-200/80 bg-background-light/80 p-3 backdrop-blur-sm dark:border-zinc-800/80 dark:bg-background-dark/80">
+            <div class="flex items-center gap-3">
+                <input id="chat-input" class="h-12 flex-1 rounded-full border-zinc-300 bg-white px-5 text-base text-zinc-900 placeholder:text-zinc-400 focus:border-primary focus:ring-primary dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-primary" placeholder="Nhập câu hỏi của bạn..." type="text"/>
+                <button id="send-btn" class="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-white shadow-md shadow-primary/30 relative">
+                    <span class="material-symbols-outlined text-2xl">arrow_upward</span>
+                    <div id="chat-loading" class="absolute inset-0 flex items-center justify-center hidden">
+                        <div class="spinner"></div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generate dynamic ID and Date
+        function generateDiagID() {
+            const now = new Date();
+            const timestamp = now.toISOString().replace(/[-:T]/g, '').slice(0, 14);  // YYYYMMDDHHMMSS
+            const random = Math.floor(Math.random() * 100000);  // 5 digit random
+            return `DIAG-${timestamp}-${random}`;
+        }
+
+        function formatDate(now) {
+            const day = now.getDate().toString().padStart(2, '0');
+            const month = (now.getMonth() + 1).toString().padStart(2, '0');
+            const year = now.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+
+        const now = new Date();
+        const diagID = generateDiagID();
+        const diagDate = formatDate(now);
+
+        // Set dynamic values
+        document.getElementById('diag-id').textContent = `ID Chẩn đoán: ${diagID}`;
+        document.getElementById('diag-date').textContent = `Ngày: ${diagDate}`;
+
+        // Load prediction result from session via API
+        async function loadPrediction() {
+            try {
+                const response = await fetch('/get_prediction');
+                const prediction = await response.json();
+                if (prediction.class && prediction.class !== 'Chưa có kết quả') {
+                    // Update result card
+                    document.getElementById('result-class').textContent = prediction.class;
+                    document.getElementById('result-confidence').textContent = prediction.confidence;
+                    // Update icon color (green for benign, red for malignant)
+                    const icon = document.getElementById('result-icon');
+                    const isMalignant = prediction.class.includes('Ác tính');
+                    icon.className = isMalignant ? 'flex size-10 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/50' : 'flex size-10 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/50';
+                    const iconSpan = icon.querySelector('span');
+                    iconSpan.className = isMalignant ? 'material-symbols-outlined text-2xl text-red-600 dark:text-red-400' : 'material-symbols-outlined text-2xl text-green-600 dark:text-green-400';
+                    iconSpan.textContent = isMalignant ? 'warning' : 'task_alt';
+                    document.getElementById('result-class').className = isMalignant ? 'text-3xl font-bold leading-tight tracking-[-0.015em] text-red-600 dark:text-red-400' : 'text-3xl font-bold leading-tight tracking-[-0.015em] text-green-600 dark:text-green-400';
+                }
+            } catch (error) {
+                console.error('Lỗi load prediction:', error);
+            }
+        }
+
+        loadPrediction();  // Load khi trang mở
+
+        // Chat functionality with loading
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        const chatLoading = document.getElementById('chat-loading');
+        const chatContainer = document.getElementById('chat-container');
+
+        sendBtn.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        // Suggested buttons
+        document.querySelectorAll('.suggested-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                chatInput.value = btn.textContent;
+                sendMessage();
+            });
+        });
+
+        function addMessage(message, sender) {
+            const isUser = sender === 'user';
+            const divClass = isUser ? 'flex max-w-[85%] items-start gap-2 self-end' : 'flex max-w-[85%] items-start gap-2 self-start';
+            const messageClass = isUser ? 'rounded-lg rounded-br-none bg-primary p-3 text-sm text-white' : 'rounded-lg rounded-bl-none bg-zinc-200 p-3 text-sm text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200';
+            const avatar = isUser ? '' : '<div class="flex size-8 shrink-0 items-center justify-center rounded-full bg-zinc-200 dark:bg-zinc-700"><span class="material-symbols-outlined text-lg text-zinc-600 dark:text-zinc-300">smart_toy</span></div>';
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = divClass;
+            messageDiv.innerHTML = `
+                ${avatar}
+                <div class="${messageClass}">
+                    <p>${message}</p>
+                </div>
+            `;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            addMessage(message, 'user');
+            chatInput.value = '';
+
+            // Show loading in button
+            sendBtn.disabled = true;
+            chatLoading.classList.remove('hidden');
+            sendBtn.innerHTML = '<div class="spinner"></div>';
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                if (data.error) {
+                    addMessage(`Lỗi: ${data.error}`, 'ai');
+                } else {
+                    addMessage(data.reply, 'ai');
+                }
+            } catch (error) {
+                addMessage(`Lỗi kết nối: ${error.message}`, 'ai');
+            } finally {
+                // Hide loading
+                sendBtn.disabled = false;
+                chatLoading.classList.add('hidden');
+                sendBtn.innerHTML = '<span class="material-symbols-outlined text-2xl">arrow_upward</span>';
+            }
+        }
+    </script>
+</body>
+</html>
